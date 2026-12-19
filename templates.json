@@ -117,6 +117,10 @@
       "DontReplaceWhenLineContains": "PackageReference"
     },
     {
+      "Extension": ".csproj",
+      "DontReplaceWhenLineContains": "node_modules/@"
+    },
+    {
       "Extension": ".config",
       "DontReplaceWhenLineContains": "<add"
     },
