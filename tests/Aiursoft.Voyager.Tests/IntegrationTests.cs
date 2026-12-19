@@ -175,6 +175,35 @@ public class IntegrationTests
     }
 
     [TestMethod]
+    public async Task InvokeWebAppAllInOnePreservesUiStackNpmScope()
+    {
+        var tempFolder = Path.Combine(Path.GetTempPath(), $"Parser-UT-{Guid.NewGuid()}");
+        Directory.CreateDirectory(tempFolder);
+        try
+        {
+            var result = await _program.TestRunAsync([
+                "new",
+                "--templates-endpoint", _templatesEndpoint,
+                "--path", tempFolder,
+                "--template-short-name", "web-app-all-in-one",
+                "--name", "Contoso.WebProject",
+                "-v"
+            ]);
+            Assert.AreEqual(0, result.ProgramReturn, result.StdErr);
+
+            var csprojPath = Path.Combine(tempFolder, "src", "Contoso.WebProject", "Contoso.WebProject.csproj");
+            Assert.IsTrue(File.Exists(csprojPath), $"Expected generated csproj at {csprojPath}");
+            var csprojContent = await File.ReadAllTextAsync(csprojPath);
+            Assert.Contains("wwwroot/node_modules/@aiursoft/uistack/dist/css/app.css", csprojContent);
+            Assert.DoesNotContain("@contoso/uistack", csprojContent, StringComparison.OrdinalIgnoreCase);
+        }
+        finally
+        {
+            FolderDeleter.DeleteByForce(tempFolder);
+        }
+    }
+
+    [TestMethod]
     [DataRow("class-library")]
     [DataRow("dotnet-cli-tool-simple")]
     [DataRow("dotnet-cli-tool-configuration")]
